@@ -98,3 +98,53 @@ n_distinct(food_prices_sample$countryiso3)
 
 
 #hello
+food_prices_sample %>%
+  filter(category == "cereals and tubers") %>%
+  summarise(mean_usdprice = mean(usdprice))
+food_prices_sample %>%
+  filter(category == "cereals and tubers") %>%
+  summarise(sd_usdprice = sd(usdprice))
+
+food_prices_sample %>%
+  filter(category == "vegetables and fruits") %>%
+  summarise(mean_usdprice = mean(usdprice))
+food_prices_sample %>%
+  filter(category == "vegetables and fruits") %>%
+  summarise(sd_usdprice = sd(usdprice))
+
+food_prices_sample %>%
+  filter(category == "meat, fish and eggs") %>%
+  summarise(mean_usdprice = mean(usdprice))
+food_prices_sample %>%
+  filter(category == "meat, fish and eggs") %>%
+  summarise(sd_usdprice = sd(usdprice))
+
+food_prices_sample %>%
+  filter(category == "pulses and nuts") %>%
+  summarise(mean_usdprice = mean(usdprice))
+food_prices_sample %>%
+  filter(category == "pulses and nuts") %>%
+  summarise(sd_usdprice = sd(usdprice))
+
+food_prices_sample %>%
+  filter(category == "miscellaneous food") %>%
+  summarise(mean_usdprice = mean(usdprice))
+food_prices_sample %>%
+  filter(category == "miscellaneous food") %>%
+  summarise(sd_usdprice = sd(usdprice))
+
+food_prices_sample %>%
+  filter(category == "oil and fats") %>%
+  summarise(mean_usdprice = mean(usdprice))
+food_prices_sample %>%
+  filter(category == "oil and fats") %>%
+  summarise(sd_usdprice = sd(usdprice))
+
+food_prices_sample %>%
+  filter(category == "milk and dairy") %>%
+  summarise(mean_usdprice = mean(usdprice))
+food_prices_sample %>%
+  filter(category == "milk and dairy") %>%
+  summarise(sd_usdprice = sd(usdprice))
+
+
