@@ -97,7 +97,10 @@ n_distinct(food_prices_sample$market_id)
 n_distinct(food_prices_sample$countryiso3)
 
 
-#hello
+#Exploritory Data Analysis
+mean(food_prices_sample$usdprice)
+sd(food_prices_sample$usdprice)
+
 food_prices_sample %>%
   filter(category == "cereals and tubers") %>%
   summarise(mean_usdprice = mean(usdprice))
