@@ -150,6 +150,53 @@ food_prices_sample %>%
   filter(category == "milk and dairy") %>%
   summarise(sd_usdprice = sd(usdprice))
 
+# Create a table with the descriptive stats
+price_summary_table <- tibble(
+  Category = c(
+    "All categories",
+    "Cereals and tubers",
+    "Vegetables and fruits",
+    "Meat, fish and eggs",
+    "Pulses and nuts",
+    "Miscellaneous food",
+    "Oils and fats",
+    "Milk and dairy"
+  ),
+  `Mean (USD)` = c(2.06, 0.931, 1.51, 5.42, 1.92, 1.47, 2.41, 4.35),
+  `SD (USD)` = c(2.83, 0.795, 1.40, 4.29, 2.30, 1.88, 1.53, 7.11),
+  `Min (USD)` = c(0.064, 0.64, 0.17, 0.73, 0.32, 0.14, 1.12, 0.61),
+  `Max (USD)` = c(58.46, 10.53, 20.70, 46.65, 28.60, 15.42, 6.41, 58.46),
+  Count = c(15068, 4599, 4187, 2327, 1853, 1438, 350, 314)
+)
+
+# Create a bar chart of mean price by category
+price_summary_table %>%
+  filter(Category != "All categories") %>%
+  ggplot(aes(x = reorder(Category, `Mean (USD)`), y = `Mean (USD)`)) +
+  geom_col(fill = "steelblue") +
+  coord_flip() +
+  scale_y_continuous(labels = scales::dollar) +
+  labs(
+    title = "Mean Food Price per KG by Category",
+    x = "Category",
+    y = "Mean Price (USD per KG)"
+  ) +
+  theme_minimal()
+
+# create a box plot of price distribution by category, to show spread and outliers
+food_prices_sample %>%
+  mutate(category = str_to_sentence(category)) %>%
+  ggplot(aes(x = reorder(category, usdprice, FUN = median), y = usdprice)) +
+  geom_boxplot(fill = "steelblue", alpha = 0.6, outlier.alpha = 0.3) +
+  coord_flip() +
+  scale_y_continuous(labels = scales::dollar) +
+  labs(
+    title = "Distribution of Food Prices per KG by Category",
+    x = "Category",
+    y = "Price (USD per KG)"
+  ) +
+  theme_minimal()
+
 # Is there a difference in price between the Dili and Ermera?
 #Tsihombe and Mahanoro were the most interesting but Mahanoro only has one corresponding value.
 
@@ -229,5 +276,15 @@ Haiti <- food_prices_sample %>%
 t.test(Afghanistan, Congo)
 t.test(Afghanistan, Haiti)
 t.test(Congo, Haiti)
+
+# from food_prices_sample create a sample of n = 30 where countryiso3 == "HTI"
+haiti_cereal_sample <- food_prices_sample %>%
+  filter(countryiso3 == "HTI", category == "cereals and tubers") %>%
+  slice_sample(n = 30) %>%
+  pull(usdprice)
+
+# run t.test of haiti sample vs. pop. mean
+haiti_test <- t.test(haiti_cereal_sample, mu = 0.931)
+mean(haiti_cereal_sample)
 
 
