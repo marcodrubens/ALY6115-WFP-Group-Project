@@ -150,4 +150,64 @@ food_prices_sample %>%
   filter(category == "milk and dairy") %>%
   summarise(sd_usdprice = sd(usdprice))
 
+# Is there a difference in price between the Dili and Ermera?
+#Tsihombe and Mahanoro were the most interesting but Mahanoro only has one corresponding value.
+
+
+#Create a box plot of all the usdprice values where market = "Dili" in food_prices_sample. If possible include indicators for the mean usdprice of each distinct value from the category column from Dili.
+
+food_prices_sample %>%
+  filter(market == "Dili") %>%
+  ggplot(aes(x = category, y = usdprice)) +
+  geom_boxplot() +
+  stat_summary(fun = mean, geom = "point", shape = 18, size = 3, color = "red") +
+  labs(x = "Category", y = "USD Price", title = "Boxplot of USD Price for Dili by Category") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1))
+
+#Create a box plot of all the usdprice values where market = "Ermera" in food_prices_sample. If possible include indicators for the mean usdprice of each distinct value from the category column from Ermera.
+
+food_prices_sample %>%
+  filter(market == "Ermera") %>%
+  ggplot(aes(x = category, y = usdprice)) +
+  geom_boxplot() +
+  stat_summary(fun = mean, geom = "point", shape = 18, size = 3, color = "blue") +
+  labs(x = "Category", y = "USD Price", title = "Boxplot of USD Price for Ermera by Category") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1))
+
+
+# one independent t-test will be run on two different categories of product due to having so few values the overall ecomemy will be lloked at instead of the categories. They each contain the same categories.
+# outliers will be excluded in these samples, but are included in the set since they are interesting. 
+
+#since the counts are quite low and to try and replicate randomness, n counts will be set somewhat lower than would be ideal.
+
+#a = 0.05
+
+#H0  μD = μE (mean prices are the same in Dili and Ermera.)
+#H1 μD ≠ μE (mean prices are not the same in Dili and Ermera.)
+
+#from food_prices_sample create a sample of n = 20 where market == "Dili"
+
+set.seed(78)
+dili_sample <- food_prices_sample %>%
+  filter(market == "Dili") %>%
+  slice_sample(n = 20, replace = TRUE)
+
+#adjusted for Ermera
+
+set.seed(30)
+ermera_sample <- food_prices_sample %>%
+  filter(market == "Ermera") %>%
+  slice_sample(n = 25, replace = TRUE)
+
+t.test(dili_sample$usdprice, ermera_sample$usdprice)
+
+t = -1.9474
+df = 34
+p = 0.05974
+
+#-1.9474 > -2.024 we cannot reject the null hypothesis.
+
+
 
