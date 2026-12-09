@@ -209,5 +209,25 @@ p = 0.05974
 
 #-1.9474 > -2.024 we cannot reject the null hypothesis.
 
+#Difference in prices based on Continents
+set.seed(922)
+Afghanistan <- food_prices_sample %>%
+  filter(category == "cereals and tubers" & countryiso3 == "AFG") %>%
+  slice_sample(n = 30) %>%
+  pull(usdprice)
+
+Congo <- food_prices_sample %>%
+  filter(category == "cereals and tubers" & countryiso3 == "COD") %>%
+  slice_sample(n = 30) %>%
+  pull(usdprice)
+
+Haiti <- food_prices_sample %>%
+  filter(category == "cereals and tubers" & countryiso3 == "HTI") %>%
+  slice_sample(n = 30) %>%
+  pull(usdprice)
+
+t.test(Afghanistan, Congo)
+t.test(Afghanistan, Haiti)
+t.test(Congo, Haiti)
 
 
