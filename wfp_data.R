@@ -287,4 +287,43 @@ haiti_cereal_sample <- food_prices_sample %>%
 haiti_test <- t.test(haiti_cereal_sample, mu = 0.931)
 mean(haiti_cereal_sample)
 
+#START OF PART 3
+
+#What are the distinct values of the market column in food_prices_sample
+
+food_prices_sample %>%
+  distinct(market) %>%
+  print(n = Inf)
+
+#I want to make two new columns in Rstudio. These are the distinct values on the market column in food_prices_sample. I want to make a country column and continent column. Use the countryiso3 column if that helps.
+
+install.packages("countrycode")
+
+library(countrycode)
+
+food_prices_sample <- food_prices_sample %>%
+  mutate(
+    country = countrycode(countryiso3, origin = "iso3c", destination = "country.name"),
+    continent = countrycode(countryiso3, origin = "iso3c", destination = "continent")
+  )
+
+#create a bar chart of country by count and continent by count in food_prices_sample
+
+food_prices_sample %>%
+  count(country) %>%
+  ggplot(aes(x = country, y = n)) +
+  geom_col() +
+  labs(x = "Country", y = "Count", title = "Count by Country") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1))
+
+food_prices_sample %>%
+  count(continent) %>%
+  ggplot(aes(x = continent, y = n)) +
+  geom_col() +
+  labs(x = "Continent", y = "Count", title = "Count by Continent") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1))
+
+
 
