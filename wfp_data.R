@@ -1,5 +1,8 @@
+install.packages("countrycode")
+
 library(tidyverse)
 library(janitor)
+library(countrycode)
 
 food_prices <- read_csv("wfp_food_prices_global_2026.csv")
 food_prices <- clean_names(food_prices)
@@ -151,23 +154,10 @@ food_prices_sample %>%
   summarise(sd_usdprice = sd(usdprice))
 
 # Create a table with the descriptive stats
-price_summary_table <- tibble(
-  Category = c(
-    "All categories",
-    "Cereals and tubers",
-    "Vegetables and fruits",
-    "Meat, fish and eggs",
-    "Pulses and nuts",
-    "Miscellaneous food",
-    "Oils and fats",
-    "Milk and dairy"
-  ),
-  `Mean (USD)` = c(2.06, 0.931, 1.51, 5.42, 1.92, 1.47, 2.41, 4.35),
-  `SD (USD)` = c(2.83, 0.795, 1.40, 4.29, 2.30, 1.88, 1.53, 7.11),
-  `Min (USD)` = c(0.064, 0.64, 0.17, 0.73, 0.32, 0.14, 1.12, 0.61),
-  `Max (USD)` = c(58.46, 10.53, 20.70, 46.65, 28.60, 15.42, 6.41, 58.46),
-  Count = c(15068, 4599, 4187, 2327, 1853, 1438, 350, 314)
-)
+price_summary_table <- food_prices_sample %>%
+  group_by(Category = category) %>%
+  summarise(`Mean (USD)` = mean(usdprice), `SD (USD)` = sd(usdprice),
+            `Min (USD)` = min(usdprice), `Max (USD)` = max(usdprice), Count = n())
 
 # Create a bar chart of mean price by category
 price_summary_table %>%
@@ -250,9 +240,9 @@ ermera_sample <- food_prices_sample %>%
 
 t.test(dili_sample$usdprice, ermera_sample$usdprice)
 
-t = -1.9474
-df = 34
-p = 0.05974
+# t = -1.9474
+# df = 34
+# p = 0.05974
 
 #-1.9474 > -2.024 we cannot reject the null hypothesis.
 
@@ -297,10 +287,6 @@ food_prices_sample %>%
 
 #I want to make two new columns in Rstudio. These are the distinct values on the market column in food_prices_sample. I want to make a country column and continent column. Use the countryiso3 column if that helps.
 
-install.packages("countrycode")
-
-library(countrycode)
-
 food_prices_sample <- food_prices_sample %>%
   mutate(
     country = countrycode(countryiso3, origin = "iso3c", destination = "country.name"),
@@ -326,4 +312,49 @@ food_prices_sample %>%
   theme(axis.text.x = element_text(angle = 90, hjust = 1))
 
 
+# MARCO - ARE PRICES RISING OVER 2026
 
+# Add a month number and a "price index" (price as a proportion to January) for each market and commodity
+price_index_data <- food_prices_sample %>%
+  mutate(month_number = month(date)) %>%
+  group_by(market_id, commodity) %>%
+  filter(any(month_number == 1)) %>%
+  mutate(price_index = price / price[month_number == 1][1]) %>%
+  ungroup()
+
+# Show the duplicated market + commodity + month rows and what is different between them
+price_index_data %>%
+  add_count(market_id, commodity, month_number) %>%
+  filter(n > 1) %>%
+  select(market, commodity, commodity_id, date, currency, priceflag, price, usdprice) %>%
+  arrange(market, commodity, date)
+
+# Paired t-test: January vs. September prices for the same market & commodity
+# H0: mean difference (September - January) = 0
+# H1: mean difference != 0
+# One average price per market + commodity + month, then pair January with September
+jan_sep <- price_index_data %>%
+  filter(month_number %in% c(1, 9)) %>%
+  group_by(market_id, commodity, month_number) %>%
+  summarise(usdprice = mean(usdprice), .groups = "drop") %>%
+  pivot_wider(names_from = month_number, values_from = usdprice, names_prefix = "month_") %>%
+  drop_na(month_1, month_9)
+
+nrow(jan_sep)
+
+jan_sep_t_test <- t.test(jan_sep$month_9, jan_sep$month_1, paired = TRUE)
+jan_sep_t_test
+
+# Create a scatterplot of the price index by month with a regression line
+price_index_data %>%
+  ggplot(aes(x = month_number, y = price_index)) +
+  geom_jitter(width = 0.2, alpha = 0.2, color = "steelblue") +
+  geom_smooth(method = "lm", color = "red", se = FALSE) +
+  scale_x_continuous(breaks = 1:11, labels = month.abb[1:11]) +
+  labs(title = "Price Index by Month (January = 1)", x = "Month", y = "Price Index") +
+  theme_minimal()
+
+# H0: slope = 0 (prices are not changing over time)
+# H1: slope != 0
+price_trend_model <- lm(price_index ~ month_number, data = price_index_data)
+summary(price_trend_model)
