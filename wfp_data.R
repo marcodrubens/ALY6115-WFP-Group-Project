@@ -1,4 +1,4 @@
-install.packages("countrycode")
+# install.packages("countrycode")
 
 library(tidyverse)
 library(janitor)
@@ -322,17 +322,10 @@ price_index_data <- food_prices_sample %>%
   mutate(price_index = price / price[month_number == 1][1]) %>%
   ungroup()
 
-# Show the duplicated market + commodity + month rows and what is different between them
-price_index_data %>%
-  add_count(market_id, commodity, month_number) %>%
-  filter(n > 1) %>%
-  select(market, commodity, commodity_id, date, currency, priceflag, price, usdprice) %>%
-  arrange(market, commodity, date)
-
-# Paired t-test: January vs. September prices for the same market & commodity
 # H0: mean difference (September - January) = 0
 # H1: mean difference != 0
-# One average price per market + commodity + month, then pair January with September
+
+# Create a new dataframe with one average price per market + commodity + month and pair January with September
 jan_sep <- price_index_data %>%
   filter(month_number %in% c(1, 9)) %>%
   group_by(market_id, commodity, month_number) %>%
@@ -342,6 +335,23 @@ jan_sep <- price_index_data %>%
 
 nrow(jan_sep)
 
+# Add the September - January difference for each pair
+jan_sep <- jan_sep %>%
+  mutate(difference = month_9 - month_1)
+
+# Create a histogram of the differences of the pairs
+jan_sep %>%
+  ggplot(aes(x = difference)) +
+  geom_histogram(bins = 50, fill = "steelblue", color = "white") +
+  scale_x_continuous(labels = scales::dollar) +
+  labs(
+    title = "Change in Price per KG, January to September 2026",
+    x = "September Price - January Price (USD per KG)",
+    y = "Number of Market-Commodity Pairs"
+  ) +
+  theme_minimal()
+
+# Run a paired t-test January vs. September prices for the same market & commodity
 jan_sep_t_test <- t.test(jan_sep$month_9, jan_sep$month_1, paired = TRUE)
 jan_sep_t_test
 
@@ -358,3 +368,4 @@ price_index_data %>%
 # H1: slope != 0
 price_trend_model <- lm(price_index ~ month_number, data = price_index_data)
 summary(price_trend_model)
+
