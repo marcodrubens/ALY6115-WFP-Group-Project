@@ -437,4 +437,37 @@ category_sample %>%
   labs(x = "Category", y = "USD Price", color = "Category", title = "Scatter Plot of USD Price by Category") +
   theme_minimal()
 
+# Finding the difference between Markets in Syria
+syria_data <- food_prices_sample %>%
+  filter(countryiso3 == "SYR")
+syria_data <- syria_data |> 
+  filter(date == "2026-01-15")
+syria_data <- syria_data |> 
+  filter(category == "vegetables and fruits")
+
+syria_data <- syria_data %>%
+  mutate(market_number = as.numeric(factor(market_id)))
+
+syria_price_trend <- lm(usdprice ~ market_number, data = syria_data)
+syria_data %>%
+  ggplot(aes(x = market_number, y = usdprice)) +
+  geom_jitter(width = 0.2, alpha = 0.2, color = "blue") +
+  geom_smooth(method = "lm", color = "red", se = FALSE) +
+  labs(title = "Syria Market Prices", x = "Market", y = "Price") +
+  theme_minimal()
+
+al_hasakeh_prices <- syria_data %>%
+  filter(market == "Al-Hasakeh") %>%
+  pull(usdprice)
+quamishli_prices <- syria_data %>%
+  filter(market == "Quamishli") %>%
+  pull(usdprice)
+masyaf_prices <- syria_data %>%
+  filter(market == "Masyaf") %>%
+  pull(usdprice)
+
+t.test(al_hasakeh_prices, quamishli_prices)
+t.test(al_hasakeh_prices, masyaf_prices)
+t.test(quamishli_prices, masyaf_prices)
+syria_price_trend
 
