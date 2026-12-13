@@ -369,3 +369,72 @@ price_index_data %>%
 price_trend_model <- lm(price_index ~ month_number, data = price_index_data)
 summary(price_trend_model)
 
+# Finn - Are there any significant associations between the Continent and the top 20% of prices?
+
+#Make a column in food_prices_sample called top20 that labels usdprice as being in the top 20 (yes) or not (no)
+
+food_prices_sample <- food_prices_sample %>%
+  mutate(top20 = if_else(usdprice >= quantile(usdprice, 0.8, na.rm = TRUE), "yes", "no"))
+
+#H0  continent and the top 20% of prices are independent.
+#H1  continent and the top 20% of prices are not independent.
+
+#create samples where n = 50 for each continent from food_prices_sample
+set.seed(20)
+continent_sample <- food_prices_sample %>%
+  group_by(continent) %>%
+  slice_sample(n = 50, replace = TRUE) %>%
+  ungroup()
+
+#Make a contingency table between continent_sample continents and top20.
+
+contop20 <- table(continent_sample$continent, continent_sample$top20)
+
+contop20
+
+chisq_contop20 <- chisq.test(contop20)
+
+chisq_contop20$expected
+
+chisq.test(contop20)
+
+#create a scatter plot of usdprice by continent. make the continents different colors and place a line at the top 20% of prices
+
+continent_sample %>%
+  ggplot(aes(x = continent, y = usdprice, color = continent)) +
+  geom_point() +
+  geom_hline(yintercept = quantile(food_prices_sample$usdprice, 0.8, na.rm = TRUE), linetype = "dashed") +
+  scale_color_manual(values = colorRampPalette(c("red", "blue"))(n_distinct(continent_sample$continent))) +
+  labs(x = "Continent", y = "USD Price", color = "Continent", title = "Scatter Plot of USD Price by Continent") +
+  theme_minimal()
+
+#H0  categories and the top 20% of prices are independent.
+#H1  categories and the top 20% of prices are not independent.
+
+#Create a sample of n = 50 from each category in food_prices_sample.
+
+set.seed(500)
+category_sample <- food_prices_sample %>%
+  group_by(category) %>%
+  slice_sample(n = 50, replace = TRUE) %>%
+  ungroup()
+
+cattop20 <- table(category_sample$category, category_sample$top20)
+
+cattop20
+
+chisq_cattop20 <- chisq.test(cattop20)
+
+chisq.test(cattop20)$expected
+
+chisq.test(cattop20)
+
+category_sample %>%
+  ggplot(aes(x = category, y = usdprice, color = category)) +
+  geom_point() +
+  geom_hline(yintercept = quantile(food_prices_sample$usdprice, 0.8, na.rm = TRUE), linetype = "dashed") +
+  scale_color_manual(values = colorRampPalette(c("red", "blue"))(n_distinct(category_sample$category))) +
+  labs(x = "Category", y = "USD Price", color = "Category", title = "Scatter Plot of USD Price by Category") +
+  theme_minimal()
+
+
